@@ -102,6 +102,15 @@
         requires.frameworks = [ "CoreFoundation" ];
         inherit darwinPrograms;
         windowsTable = winTable;
+        # `mke2fs -d x.tar.lrz`: lrzip has no library, so libarchive runs the
+        # program; folded here, it runs this copy instead (nix-lib
+        # unpinLibarchive). libzpaq inside it is C++.
+        hiddenModules = pkgs: [{
+          package = "lrzip";
+          build = pkgs.pkgsStatic.lrzip;
+          programs = [{ name = "lrzip"; }];
+          requires.cxx = true;
+        }];
       };
 
       # Engine path for Linux AND darwin: the upstream binaries compile to
