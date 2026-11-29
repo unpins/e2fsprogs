@@ -21,7 +21,7 @@ unpin e2fsprogs --unpin-program=fsck.ext4 -p disk.img
 unpin e2fsprogs --unpin-program=resize2fs disk.img 2G
 ```
 
-libarchive is built in, so `mke2fs -d <source>` populates the new filesystem from a directory tree or a tar archive, compressed or not. lrzip (`.tar.lrz`) is built in too, so no `lrzip` program is needed.
+libarchive is built in, so `mke2fs -d <source>` populates the new filesystem from a directory tree or a tar archive, compressed or not. lrzip (`.tar.lrz`) is built in too on Linux and macOS. No format runs an external program; grzip is not supported.
 
 To install the programs onto your PATH:
 
@@ -70,7 +70,7 @@ The [Releases](https://github.com/unpins/e2fsprogs/releases) page has standalone
 ## Build notes
 
 - **Platforms:** Linux, macOS, Windows. macOS and Windows have no kernel ext driver, so the programs work on image files but not live block devices.
-- **Windows:** built via [Cosmopolitan](https://github.com/jart/cosmopolitan), not mingw. For `mke2fs -d`, only `.tar`/`.tar.gz` archives work there; bz2/xz/zstd-compressed ones are Linux/macOS-only.
+- **Windows:** built via [Cosmopolitan](https://github.com/jart/cosmopolitan), not mingw. `mke2fs -d` reads tar archives compressed with gzip, bzip2, xz, zstd, lz4 and lzop there too; lrzip is Linux/macOS only.
 - **`mke2fs -d` reads tar only** (from a directory, or a tar archive with any compression): the cpio, zip and 7z readers are left out so that the encryption layer of the libarchive build shared with `tar` stays out of this binary.
 - **Man pages:** embedded in the binary, read with `unpin man e2fsprogs <program>`, e.g. `unpin man e2fsprogs resize2fs`. One page per program the binary actually runs, plus the `mke2fs.conf`/`e2fsck.conf` and `ext2`/`ext3`/`ext4` format pages; upstream's pages for programs this binary does not ship are dropped rather than embedded.
 - **Translations:** upstream compiles the build prefix in as `LOCALEDIR`, which would point at a `/nix/store` path that exists on no user's machine. The lookup is repointed at `/usr/share/locale` — upstream's own fallback — so the messages come out translated wherever the distro's e2fsprogs `.mo` files are installed.

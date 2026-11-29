@@ -10,6 +10,9 @@
 - `e2mmpstatus` reports a filesystem's MMP status. It was wired to
   `tune2fs`, so it printed `tune2fs`'s usage instead; it runs `dumpe2fs` now,
   as upstream installs it.
+- Windows: `mke2fs -d` reads bzip2, xz, zstd, lz4 and lzop-compressed tar
+  archives. It read only `.tar` and `.tar.gz`, and tried an external program
+  for the others.
 - Windows: `tune2fs` refused every image with "Can't check if filesystem is
   mounted due to missing mtab file".
 
