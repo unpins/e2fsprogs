@@ -43,11 +43,11 @@
 #   - gettext = null + --disable-nls:  gettext-cosmo hits a gnulib
 #     getlocalename porting error; Windows ships no translations.
 #   - withFuse = false / shared = false:  no fuse2fs, static only.
-#   - libarchive → zlib-only:  dropping bz2/xz/zstd/lzo/openssl avoids
-#     porting four more libs to cosmocc and the OpenSSL-3 EVP_MAC static-link
-#     gap; `mke2fs -d` still reads .tar and .tar.gz (see the LIBARCHIVE
-#     note below -- gzip needs -lz on the final link, not just in
-#     libarchive's own configure).
+#   - libarchive with zlib, bzip2, xz, zstd, lz4 and lzo, no OpenSSL (the
+#     OpenSSL-3 EVP_MAC static-link gap; mke2fs needs no crypto), and no
+#     filter running an external program (see the LIBARCHIVE note below --
+#     the libraries go on the final link, not just in libarchive's own
+#     configure).
 { unpins-lib, winTable }:
 pkgs:
 let
@@ -55,19 +55,22 @@ let
   lib = cosmoPkgs.lib // unpins-lib.lib;
   nat = cosmoPkgs.buildPackages;
 
-  # Minimal libarchive for cosmo: zlib (gzip) only. cosmocc lacks BSD
-  # readpassphrase, so prepend a no-op stub (mke2fs never prompts).
+  # cosmocc lacks BSD readpassphrase, so prepend a no-op stub (mke2fs never
+  # prompts).
+  compressionLibs = with cosmoPkgs; [ zlib bzip2 xz zstd lz4 lzo ];
   fixedLibarchive = (cosmoPkgs.libarchive.override {
     acl = null;
     attr = null;
     xarSupport = false;
   }).overrideAttrs (o: {
-    buildInputs = [ cosmoPkgs.zlib ];
+    buildInputs = compressionLibs;
     configureFlags = (o.configureFlags or [ ]) ++ [
-      "--without-bz2lib" "--without-lzma" "--without-lzo2"
-      "--without-zstd" "--without-openssl" "--without-libb2"
+      "--with-lzo2" "--without-openssl" "--without-libb2"
     ];
-    patches = (o.patches or [ ]) ++ [ ./patches/cosmo-libarchive-readpassphrase.patch ];
+    patches = (o.patches or [ ]) ++ [
+      ./patches/cosmo-libarchive-readpassphrase.patch
+      unpins-lib.lib.unpinLibarchiveNoExternal
+    ];
   });
 
   basePkg = (cosmoPkgs.e2fsprogs.override {
@@ -81,18 +84,18 @@ let
     doCheck = false;
     configureFlags = (oa.configureFlags or [ ]) ++ [ "--disable-nls" ];
 
-    # libarchive calls into zlib for gzip, and e2fsprogs links it as a bare
-    # `-larchive`: `AC_CHECK_LIB(archive, archive_read_new)` resolves without
-    # pulling the objects that need crc32/inflate, so the probe passes and the
+    # libarchive calls into the compression libraries, and e2fsprogs links it
+    # as a bare `-larchive`: `AC_CHECK_LIB(archive, archive_read_new)` resolves
+    # without pulling the objects that need them, so the probe passes and the
     # final link is the one that fails. `SYSLIBS` (where a seeded `LIBS` would
     # land) comes BEFORE `LIBARCHIVE` on those link lines, so the only place
     # that works is `LIBARCHIVE` itself. Not a patch: MCONFIG is written by
     # configure, and the guards fail the build if the line it edits is missing.
-    buildInputs = (oa.buildInputs or [ ]) ++ [ cosmoPkgs.zlib ];
+    buildInputs = (oa.buildInputs or [ ]) ++ compressionLibs;
     postConfigure = (oa.postConfigure or "") + ''
       grep -q '^LIBARCHIVE = .*-larchive' MCONFIG
-      sed -i 's|^\(LIBARCHIVE = .*\)$|\1 -lz|' MCONFIG
-      grep -q '^LIBARCHIVE = .*-lz' MCONFIG
+      sed -i 's|^\(LIBARCHIVE = .*\)$|\1 -lzstd -llzma -lbz2 -llz4 -llzo2 -lz|' MCONFIG
+      grep -q '^LIBARCHIVE = .*-lz$' MCONFIG
     '';
 
     # sysconfdir as on the native build, then the cosmo portability fixes
