@@ -4,6 +4,9 @@
 
 ### Fixed
 
+- Linux and macOS: `mke2fs -d` reads lrzip-compressed tar archives
+  (`.tar.lrz`). It needed an `lrzip` program on the PATH and failed
+  without one; lrzip is built in now.
 - `e2mmpstatus` reports a filesystem's MMP status. It was wired to
   `tune2fs`, so it printed `tune2fs`'s usage instead; it runs `dumpe2fs` now,
   as upstream installs it.

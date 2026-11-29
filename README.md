@@ -21,7 +21,7 @@ unpin e2fsprogs --unpin-program=fsck.ext4 -p disk.img
 unpin e2fsprogs --unpin-program=resize2fs disk.img 2G
 ```
 
-libarchive is built in, so `mke2fs -d <source>` populates the new filesystem from a directory tree or a tar archive, compressed or not.
+libarchive is built in, so `mke2fs -d <source>` populates the new filesystem from a directory tree or a tar archive, compressed or not. lrzip (`.tar.lrz`) is built in too, so no `lrzip` program is needed.
 
 To install the programs onto your PATH:
 
