@@ -70,7 +70,7 @@ The [Releases](https://github.com/unpins/e2fsprogs/releases) page has standalone
 ## Build notes
 
 - **Platforms:** Linux, macOS, Windows. macOS and Windows have no kernel ext driver, so the programs work on image files but not live block devices.
-- **Windows:** built via [Cosmopolitan](https://github.com/jart/cosmopolitan), not mingw. `mke2fs -d` reads the same archive formats there, compressed with gzip, bzip2, xz, zstd, lz4 or lzop; lrzip is Linux/macOS only.
+- **Windows:** `mke2fs -d` reads the same archive formats there, compressed with gzip, bzip2, xz, zstd, lz4 or lzop; lrzip is Linux/macOS only.
 - **Man pages:** embedded in the binary, read with `unpin man e2fsprogs <program>`, e.g. `unpin man e2fsprogs resize2fs`. One page per program the binary actually runs, plus the `mke2fs.conf`/`e2fsck.conf` and `ext2`/`ext3`/`ext4` format pages; upstream's pages for programs this binary does not ship are dropped rather than embedded.
 - **Translations:** upstream compiles the build prefix in as `LOCALEDIR`, which would point at a `/nix/store` path that exists on no user's machine. The lookup is repointed at `/usr/share/locale` — upstream's own fallback — so the messages come out translated wherever the distro's e2fsprogs `.mo` files are installed.
 - **Tests:** upstream's suite runs during the native Linux and macOS builds (393 tests on Linux x86_64). It does not run for the cross targets or Windows.
