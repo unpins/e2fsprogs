@@ -128,19 +128,7 @@
       # `-liconv`, so on darwin add it to the final link (structuredAttrs →
       # env.NIX_LDFLAGS); darwinIconvFixed supplies the -L for libiconvReal. On
       # Linux/musl iconv lives in libc, so nothing extra there.
-      #
-      # CRYPTO CONTAINMENT: the shared libarchive is built --with-mbedtls on linux
-      # (so `tar` keeps encrypted-ZIP/7z + mtree digests). e2fsprogs must NOT drag
-      # that crypto in. create_inode_libarchive.c's direct-link branch points its
-      # dispatcher at `archive_read_support_format_all`, which references the
-      # zip/7z/mtree handlers → the digest/cryptor layer → mbedtls. Repoint it at
-      # `archive_read_support_format_tar`: `mke2fs -d`'s job is "populate from a
-      # tarball", and the filter layer (archive_read_support_filter_all, still
-      # registered, crypto-free) transparently decompresses .tar.gz/.xz/.zst — so
-      # every compressed tarball still works, while e2fsprogs references NO crypto
-      # member and mbedtls stays out of its binary even though it links the same
-      # crypto-enabled `.a`. (cpio/zip/7z as an mke2fs image source are dropped —
-      # nobody populates an ext image from those; the feature is a tarball.)
+
       build = pkgs:
         let
           lib = pkgs.lib;
@@ -178,12 +166,10 @@
             NIX_LDFLAGS = ((old.env or { }).NIX_LDFLAGS or "") + " -liconv";
           };
           # /etc for mke2fs.conf/e2fsck.conf, /usr/share/locale for the
-          # translations, and only the tar reader for `mke2fs -d` (see above);
-          # each patch carries its reason.
+          # translations; each patch carries its reason.
           patches = (old.patches or [ ]) ++ [
             ./patches/sysconfdir-etc.patch
             ./patches/localedir-usr-share.patch
-            ./patches/mke2fs-d-tar-only.patch
           ];
           # `SMANPAGES` takes findfs.8 from `$(FINDFS_MAN)`, empty under
           # `--disable-libblkid` — so the page the macro above makes reachable

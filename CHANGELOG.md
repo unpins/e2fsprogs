@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- `mke2fs -d` reads cpio, zip, 7z and the other archive formats libarchive supports, not only tar.
+
 ### Fixed
 
 - Linux and macOS: `mke2fs -d` reads lrzip-compressed tar archives

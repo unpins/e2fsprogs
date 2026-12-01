@@ -21,7 +21,7 @@ unpin e2fsprogs --unpin-program=fsck.ext4 -p disk.img
 unpin e2fsprogs --unpin-program=resize2fs disk.img 2G
 ```
 
-libarchive is built in, so `mke2fs -d <source>` populates the new filesystem from a directory tree or a tar archive, compressed or not. lrzip (`.tar.lrz`) is built in too on Linux and macOS. No format runs an external program; grzip is not supported.
+libarchive is built in, so `mke2fs -d <source>` populates the new filesystem from a directory tree or an archive (tar, cpio, zip, 7z and the other formats libarchive reads), compressed or not. lrzip (`.tar.lrz`) is built in too on Linux and macOS. No format runs an external program; grzip is not supported.
 
 To install the programs onto your PATH:
 
@@ -70,8 +70,7 @@ The [Releases](https://github.com/unpins/e2fsprogs/releases) page has standalone
 ## Build notes
 
 - **Platforms:** Linux, macOS, Windows. macOS and Windows have no kernel ext driver, so the programs work on image files but not live block devices.
-- **Windows:** built via [Cosmopolitan](https://github.com/jart/cosmopolitan), not mingw. `mke2fs -d` reads tar archives compressed with gzip, bzip2, xz, zstd, lz4 and lzop there too; lrzip is Linux/macOS only.
-- **`mke2fs -d` reads tar only** (from a directory, or a tar archive with any compression): the cpio, zip and 7z readers are left out so that the encryption layer of the libarchive build shared with `tar` stays out of this binary.
+- **Windows:** built via [Cosmopolitan](https://github.com/jart/cosmopolitan), not mingw. `mke2fs -d` reads the same archive formats there, compressed with gzip, bzip2, xz, zstd, lz4 or lzop; lrzip is Linux/macOS only.
 - **Man pages:** embedded in the binary, read with `unpin man e2fsprogs <program>`, e.g. `unpin man e2fsprogs resize2fs`. One page per program the binary actually runs, plus the `mke2fs.conf`/`e2fsck.conf` and `ext2`/`ext3`/`ext4` format pages; upstream's pages for programs this binary does not ship are dropped rather than embedded.
 - **Translations:** upstream compiles the build prefix in as `LOCALEDIR`, which would point at a `/nix/store` path that exists on no user's machine. The lookup is repointed at `/usr/share/locale` — upstream's own fallback — so the messages come out translated wherever the distro's e2fsprogs `.mo` files are installed.
 - **Tests:** upstream's suite runs during the native Linux and macOS builds (393 tests on Linux x86_64). It does not run for the cross targets or Windows.
