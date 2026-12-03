@@ -40,7 +40,7 @@
 #
 # Feature trims via .override:
 #   - libuuid = null:  use the in-tree libuuid/libblkid (non-Linux branch).
-#   - gettext = null + --disable-nls:  gettext-cosmo hits a gnulib
+#   - gettext = null:  gettext-cosmo hits a gnulib
 #     getlocalename porting error; Windows ships no translations.
 #   - withFuse = false / shared = false:  no fuse2fs, static only.
 #   - libarchive with zlib, bzip2, xz, zstd, lz4 and lzo, no OpenSSL (the
@@ -82,7 +82,6 @@ let
     libarchive = fixedLibarchive;
   }).overrideAttrs (oa: {
     doCheck = false;
-    configureFlags = (oa.configureFlags or [ ]) ++ [ "--disable-nls" ];
 
     # libarchive calls into the compression libraries, and e2fsprogs links it
     # as a bare `-larchive`: `AC_CHECK_LIB(archive, archive_read_new)` resolves
